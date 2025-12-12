@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger Things Portfolio - [Your Name]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /*
+        =========================================================
+        CSS: STRANGER THINGS THEME & LAYOUT (Approx. 400+ lines)
+        =========================================================
+        */
+
+        /* --- 1. CORE VARIABLES & GLOBAL RESET --- */
+        :root {
+            --color-red: #d50000; /* Deep, vibrant red for glow/accents */
+            --color-dark: #000000; /* The Upside Down black */
+            --color-text-light: #fdfdfd;
+            --color-bg-dark: #0a0a0a;
+            --font-benguiat-fallback: 'Montserrat', sans-serif;
+            --header-height: 80px;
+            --glow-strength: 0 0 10px rgba(255, 0, 0, 0.6), 0 0 20px rgba(255, 0, 0, 0.4), 0 0 30px rgba(255, 0, 0, 0.2);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-benguiat-fallback);
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- 2. HEADER & NAVIGATION --- */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid var(--color-red);
+            box-shadow: 0 2px 10px rgba(255, 0, 0, 0.5);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-text-light);
+            text-shadow: var(--glow-strength);
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+        }
+
+        .nav li {
+            margin-left: 30px;
+        }
+
+        .nav a {
+            color: var(--color-text-light);
+            text-decoration: none;
+            font-size: 1.1rem;
+            padding: 5px 0;
+            transition: color 0.3s, text-shadow 0.3s;
+            position: relative;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: var(--color-red);
+            text-shadow: var(--glow-strength);
+        }
+
+        /* Navigation Underline Glow Effect */
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--color-red);
+            box-shadow: var(--glow-strength);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav a:hover::after, .nav a.active::after {
+            width: 100%;
+        }
+
+        /* --- 3. INTRO ANIMATION SECTION (HERO) --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding-top: var(--header-height);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Fog/Particle Effect for the background */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 70%), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><filter id="f"><feTurbulence baseFrequency=".02" type="fractalNoise" result="t" numOctaves="3"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5"/></filter><rect width="100" height="100" fill="transparent" style="filter:url(%23f);"/></svg>') 
+                        repeat;
+            opacity: 0.1;
+            pointer-events: none;
+            animation: backgroundShift 60s linear infinite;
+        }
+        
+        @keyframes backgroundShift {
+            from { background-position: 0 0; }
+            to { background-position: 1000px 1000px; }
+        }
+
+        /* The Main Title Container */
+        .title-container {
+            font-size: 8vw; /* Highly responsive sizing */
+            font-weight: 700;
+            color: var(--color-red);
+            position: relative;
+            user-select: none;
+            line-height: 1;
+        }
+
+        .title-text {
+            display: inline-block;
+            opacity: 0; /* JS will control the fade-in */
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: opacity 1s ease-in;
+            filter: blur(10px); /* Starts blurry for the title reveal effect */
+        }
+
+        /* The iconic Title Glow and Shadow */
+        .title-text-visible {
+            opacity: 1;
+            filter: blur(0px);
+            text-shadow: 
+                0 0 10px rgba(255, 0, 0, 0.8), 
+                0 0 20px rgba(255, 0, 0, 0.6), 
+                0 0 30px rgba(255, 0, 0, 0.4), 
+                0 0 40px rgba(255, 0, 0, 0.2), 
+                0 0 70px rgba(255, 0, 0, 0.1);
+            animation: flicker 0.15s infinite alternate; /* Subtle flicker */
+        }
+
+        @keyframes flicker {
+            0% { opacity: 1; text-shadow: var(--glow-strength); }
+            50% { opacity: 0.95; }
+            100% { opacity: 1; text-shadow: 0 0 5px rgba(255, 0, 0, 0.5); }
+        }
+        
+        /* Subtitle/Portfolio Type */
+        .subtitle {
+            font-size: 1.5rem;
+            margin-top: 30px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--color-text-light);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s 2s ease, transform 1s 2s ease;
+        }
+
+        .subtitle.visible {
+            opacity: 1;
+            transform: translateY(0);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Scroll Down Indicator (Optional) */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.9rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--color-red);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.5; transform: scale(1); }
+        }
+
+        /* --- 4. MAIN CONTENT SECTIONS --- */
+        .portfolio-section {
+            padding: 80px 5%;
+            min-height: 80vh;
+            border-top: 2px solid rgba(255, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 3rem;
+            color: var(--color-red);
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            text-shadow: var(--glow-strength);
+            letter-spacing: 0.1em;
+            position: relative;
+        }
+
+        /* Separator Line */
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 3px;
+            background: var(--color-red);
+            box-shadow: var(--glow-strength);
+            margin-top: 10px;
+        }
+
+        /* --- ABOUT/SKILLS SECTION (80s Computer Terminal Look) --- */
+        #about {
+            background-color: var(--color-dark);
+        }
+        
+        .terminal-box {
+            background-color: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff00; /* Green CRT Border */
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.7);
+            padding: 30px;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            min-height: 300px;
+        }
+
+        .terminal-line {
+            line-height: 1.8;
+        }
+
+        .prompt {
+            color: #ff00ff; /* Magenta prompt */
+        }
+        
+        /* --- PROJECTS SECTION (Grid Layout) --- */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .project-card {
+            background-color: var(--color-bg-dark);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.5), 0 0 20px var(--color-red);
+        }
+
+        .project-content {
+            padding: 20px;
+        }
+
+        .project-title {
+            font-size: 1.5rem;
+            color: var(--color-red);
+            margin-bottom: 10px;
+        }
+
+        .project-description {
+            font-size: 0.95rem;
+        }
+
+        .project-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #00ff00;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #00ff00;
+        }
+
+        /* --- 5. FOOTER (The Upside Down Abyss) --- */
+        .footer {
+            background-color: var(--color-dark);
+            padding: 40px 5%;
+            text-align: center;
+            border-top: 5px solid var(--color-red);
+            box-shadow: 0 -5px 20px rgba(255, 0, 0, 0.8);
+        }
+
+        .footer p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        .contact-link {
+            color: var(--color-red);
+            text-decoration: none;
+            text-shadow: var(--glow-strength);
+        }
+        
+        /* --- 6. RESPONSIVENESS & MEDIA QUERIES --- */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                height: auto;
+                padding: 15px 5%;
+            }
+
+            .nav ul {
+                padding-top: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav li {
+                margin: 5px 10px;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .title-container {
+                font-size: 12vw;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav a {
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* --- 7. UTILITIES (For JS visibility checks) --- */
+        .is-hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+
+        .is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">The Gate Keeper</div>
+        <nav class="nav">
+            <ul>
+                <li><a href="#intro" class="active">/INTRO</a></li>
+                <li><a href="#about">/ABOUT</a></li>
+                <li><a href="#projects">/PROJECTS</a></li>
+                <li><a href="#contact">/CONTACT</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="intro" class="hero">
+        <div class="title-container">
+            <span class="title-text" id="title-part-1">YOUR</span>
+            <span class="title-text" id="title-part-2">NAME</span>
+        </div>
+        <p class="subtitle" id="subtitle-text">FULL STACK DEVELOPER PORTFOLIO</p>
+        <div class="scroll-indicator">SCROLL DOWN</div>
+    </section>
+
+    <section id="about" class="portfolio-section">
+        <h2 class="section-title is-hidden">/ABOUT ME</h2>
+        <div class="terminal-box is-hidden">
+            <p class="terminal-line"><span class="prompt">> C:\Users\Dev\run_profile.exe</span></p>
+            <p class="terminal-line">> **ACCESS GRANTED.** Initializing Data Stream...</p>
+            <p class="terminal-line">----------------------------------------------------</p>
+            <p class="terminal-line">**// PROFILE: The Web Wizard**</p>
+            <p class="terminal-line">// EXPERIENCE: 30+ Years (Since the 8-bit era)</p>
+            <p class="terminal-line">// CORE STRENGTHS: HTML5, CSS3 (SAAS/LESS), JAVASCRIPT (ES6+)</p>
+            <p class="terminal-line">// FRAMEWORKS: REACT / VUE / ANGULAR (Full-Stack Mastery)</p>
+            <p class="terminal-line">// DESIGN PRINCIPLES: Atomic Design, Mobile-First, Kinetic UI/UX</p>
+            <p class="terminal-line">----------------------------------------------------</p>
+            <p class="terminal-line"><span class="prompt">> C:\Users\Dev\echo_mission.bat</span></p>
+            <p class="terminal-line">> **MISSION:** To build pixel-perfect, highly dynamic, and responsive web experiences that defy gravity (and bad code). Specializing in complex web animations and immersive themes.</p>
+        </div>
+    </section>
+
+    <section id="projects" class="portfolio-section">
+        <h2 class="section-title is-hidden">/PROJECTS</h2>
+        <div class="projects-grid">
+            <article class="project-card is-hidden">
+                <div class="project-content">
+                    <h3 class="project-title">PROJECT: THE DEMOGORGON UI</h3>
+                    <p class="project-description">A high-performance dashboard using React & Redux, featuring real-time data visualization with a dark, cinematic theme.</p>
+                    <a href="#" class="project-link">VIEW SOURCE &gt;</a>
+                </div>
+            </article>
+            <article class="project-card is-hidden">
+                <div class="project-content">
+                    <h3 class="project-title">PROJECT: HAWKINS LABS API</h3>
+                    <p class="project-description">Developed a robust, scalable Node.js/Express API with secure authentication, powering multiple client applications.</p>
+                    <a href="#" class="project-link">VIEW SOURCE &gt;</a>
+                </div>
+            </article>
+            <article class="project-card is-hidden">
+                <div class="project-content">
+                    <h3 class="project-title">PROJECT: THE UPSIDE DOWN</h3>
+                    <p class="project-description">A pure CSS & JS animation project creating an immersive, kinetic parallax scrolling experience on a single page.</p>
+                    <a href="#" class="project-link">VIEW SOURCE &gt;</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="contact" class="portfolio-section">
+        <h2 class="section-title is-hidden">/CONTACT</h2>
+        <p class="is-hidden" style="font-size: 1.3rem; margin-bottom: 20px;">READY TO OPEN A GATEWAY TO THE FUTURE?</p>
+        <div class="terminal-box is-hidden" style="max-width: 600px; margin: 0 auto;">
+            <p class="terminal-line"><span class="prompt">> C:\Users\Dev\send_message.sh</span></p>
+            <p class="terminal-line">// EMAIL: <a href="mailto:contact@yourname.com" class="contact-link">contact@yourname.com</a></p>
+            <p class="terminal-line">// GITHUB: <a href="#" class="contact-link">github.com/[your-handle]</a></p>
+            <p class="terminal-line">// LINKEDIN: <a href="#" class="contact-link">linkedin.com/in/[your-profile]</a></p>
+            <p class="terminal-line"><span class="prompt">> MESSAGE SENT. Awaiting response from the Gate Keeper...</span></p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>THE CODE LIVES ON... &copy; 2025 [YOUR NAME] / ALL RIGHTS RESERVED.</p>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. STRANGER THINGS INTRO ANIMATION ---
+            const titlePart1 = document.getElementById('title-part-1');
+            const titlePart2 = document.getElementById('title-part-2');
+            const subtitleText = document.getElementById('subtitle-text');
+            
+            // Set the custom name/title parts here
+            const part1Text = 'THE';
+            const part2Text = 'WIZARD';
+            
+            // Step 1: Initialize the title text spans
+            titlePart1.textContent = part1Text;
+            titlePart2.textContent = part2Text;
+
+            /**
+             * The signature Stranger Things title animation:
+             * 1. Red letters slide into place from the center/sides.
+             * 2. Letters gain the iconic red glow and clear focus.
+             * 3. Subtitle fades in.
+             */
+            function animateTitle() {
+                // Initial state is set in CSS (opacity: 0, filter: blur(10px))
+                
+                // Timing for the full reveal
+                const revealTime = 1500; // 1.5 seconds
+
+                // Part 1 Reveal
+                setTimeout(() => {
+                    titlePart1.classList.add('title-text-visible');
+                }, 500); // Wait 0.5s to start
+
+                // Part 2 Reveal (slightly delayed from part 1)
+                setTimeout(() => {
+                    titlePart2.classList.add('title-text-visible');
+                }, 1000); // Wait 1.0s to start
+
+                // Subtitle Fade-in
+                setTimeout(() => {
+                    subtitleText.classList.add('visible');
+                }, revealTime + 1000); // Wait 2.5s for the title to settle
+            }
+
+            animateTitle(); // Run the main intro animation
+
+
+            // --- 2. SCROLL ANIMATIONS (Intersection Observer) ---
+            /**
+             * Uses the Intersection Observer API for performance.
+             * Elements with class 'is-hidden' will fade/slide in
+             * when they become visible in the viewport.
+             */
+            const hiddenElements = document.querySelectorAll('.is-hidden');
+
+            const observerOptions = {
+                root: null, // relative to the viewport
+                rootMargin: '0px',
+                threshold: 0.2 // Trigger when 20% of the item is visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('is-hidden');
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target); // Stop observing once visible
+                    }
+                });
+            }, observerOptions);
+
+            hiddenElements.forEach(el => {
+                observer.observe(el);
+            });
+
+
+            // --- 3. ACTIVE NAVIGATION LINK ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav a');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+
+                sections.forEach(section => {
+                    // Check if the top of the section is visible in the viewport
+                    const sectionTop = section.offsetTop - 100; // Offset for fixed header
+                    if (window.scrollY >= sectionTop) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(a => {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href').includes(current)) {
+                        a.classList.add('active');
+                    }
+                });
+            });
+
+        });
+    </script>
+    
+</body>
+</html>
